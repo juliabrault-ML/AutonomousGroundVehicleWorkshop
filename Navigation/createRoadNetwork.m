@@ -1,4 +1,4 @@
-function [sparseGraph, edgeList, denseNodes, denseCachedPaths] = createRoadNetwork(binMap,imFilled,minBranchLength)
+function [sparseGraph, edgeList, nodes, cachedPaths] = createRoadNetwork(binMap,imFilled,minBranchLength)
 
 % Convert cleaned traversability map into a skeleton using bwskel
 rawSkel = bwskel(imFilled,MinBranchLength=minBranchLength);
@@ -19,12 +19,12 @@ localEdgeList = edgeList;
 for i = 1:numel(edgeList)
     localEdgeList(i).Path = grid2local(binMap,edgeList(i).Path);
 end
-maxEdgeSize = 25;
-[denseNodes,denseEdges,denseEdge2pathIdx,denseCachedPaths] = edge2GraphData(localEdgeList,maxEdgeSize);
-pathCosts = [arrayfun(@(x)sum(vecnorm(diff(x.Path,1),2,2)),denseCachedPaths); 0];
-edgeCosts = pathCosts(denseEdge2pathIdx);
-stateTable = table(denseNodes,VariableNames="StateVector");
-linkTable = table(denseEdges,edgeCosts,denseEdge2pathIdx(:), ...
+%maxEdgeSize = 25;
+[nodes,edges,edge2pathIdx,cachedPaths] = edge2GraphData(localEdgeList);
+pathCosts = [arrayfun(@(x)sum(vecnorm(diff(x.Path,1),2,2)),cachedPaths); 0];
+edgeCosts = pathCosts(edge2pathIdx);
+stateTable = table(nodes,VariableNames="StateVector");
+linkTable = table(edges,edgeCosts,edge2pathIdx(:), ...
     VariableNames=["EndStates","Weight","Edge2PathIdx"]);
 sparseGraph = navGraph(stateTable,linkTable);
 
